@@ -1,0 +1,13 @@
+{
+  "vertical": "real8",
+  "services": [
+    {
+      "service_type": "real8:floorplan",
+      "telemetry_property": {
+        "slug": "floorplan",
+        "name": "Real8:Floorplan Telemetry"
+      },
+      "exposure": "internal"
+    }
+  ]
+}

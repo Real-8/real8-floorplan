@@ -1,0 +1,32 @@
+{
+  "detectors": [
+    {
+      "code": "efficientdet-lite0",
+      "model_family": "efficientdet_lite0",
+      "average_precision": 0.2620652,
+      "model_object_key": "floorplan/models/0/model.tflite",
+      "labels": ["door1", "table1", "table3", "table2", "door2"]
+    },
+    {
+      "code": "efficientdet-lite2",
+      "model_family": "efficientdet_lite2",
+      "average_precision": 0.096670225,
+      "model_object_key": "floorplan/models/2/model.tflite",
+      "labels": [
+        "window1", "door1", "sink3", "table1", "sofa2", "sofa1", "table2",
+        "tub", "sink2", "window2", "sink4", "table3", "armchair", "door2",
+        "bed", "sink1"
+      ]
+    },
+    {
+      "code": "efficientdet-lite4",
+      "model_family": "efficientdet_lite4",
+      "average_precision": 0.2158615,
+      "model_object_key": "floorplan/models/4/model.tflite",
+      "labels": [
+        "armchair", "bed", "door1", "door2", "sink2", "sink3", "sofa2",
+        "table1", "table2", "table3", "tub", "window1", "window2"
+      ]
+    }
+  ]
+}
