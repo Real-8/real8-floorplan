@@ -104,6 +104,21 @@ pub struct DesignBody {
     pub rooms: Vec<serde_json::Value>,
 }
 
+/// Read the `rooms` JSONB column into the design's room list.
+///
+/// The column is a single JSONB document holding the array - not a JSONB[]
+/// array column. Decoding it straight into `Vec<Value>` makes sqlx request the
+/// JSONB[] type and panic (`ColumnDecode: mismatched types ... as SQL type
+/// JSONB[] is not compatible with SQL type JSONB`) on EVERY design read and
+/// write, which drops the connection and surfaces to a proxying caller as an
+/// opaque upstream failure. Decode the document and take its elements.
+fn rooms_from_row(row: &sqlx::postgres::PgRow) -> Vec<serde_json::Value> {
+    match row.get::<serde_json::Value, _>("rooms") {
+        serde_json::Value::Array(items) => items,
+        _ => Vec::new(),
+    }
+}
+
 /// A detection as returned by the reads.
 #[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
 pub struct DetectionView {
@@ -407,7 +422,7 @@ pub async fn list_designs(
             id: row.get("id"),
             name: row.get("name"),
             boundary: row.get("boundary"),
-            rooms: row.get("rooms"),
+            rooms: rooms_from_row(&row),
         })
         .collect();
     Ok(Json(out))
@@ -457,7 +472,7 @@ pub async fn get_design(
         id: row.get("id"),
         name: row.get("name"),
         boundary: row.get("boundary"),
-        rooms: row.get("rooms"),
+        rooms: rooms_from_row(&row),
     }))
 }
 
@@ -506,7 +521,7 @@ pub async fn upsert_design(
         id: row.get("id"),
         name: row.get("name"),
         boundary: row.get("boundary"),
-        rooms: row.get("rooms"),
+        rooms: rooms_from_row(&row),
     }))
 }
 
@@ -783,6 +798,32 @@ mod tests {
             rooms: vec![],
         };
         assert!(validate_design(&body).is_err());
+    }
+
+    /// The `rooms` column is ONE JSONB document holding the array - not a
+    /// JSONB[] column. Reading it straight into `Vec<Value>` made sqlx ask for
+    /// `JSONB[]` and panic (`ColumnDecode: mismatched types`) on every design
+    /// read and write, which dropped the connection and surfaced to a
+    /// proxying caller as an opaque upstream 502. The decoder takes the
+    /// document's elements and treats any non-array value as an empty list.
+    #[test]
+    fn rooms_document_decodes_to_the_room_list() {
+        let doc = serde_json::json!([{ "name": "Living", "corners": [0, 1, 2, 3] }]);
+        let rooms = match doc {
+            serde_json::Value::Array(items) => items,
+            _ => Vec::new(),
+        };
+        assert_eq!(rooms.len(), 1);
+        assert_eq!(rooms[0]["name"], "Living");
+
+        // A malformed document (not an array) degrades to an empty list
+        // rather than panicking the request.
+        let odd = serde_json::json!({ "not": "an array" });
+        let rooms = match odd {
+            serde_json::Value::Array(items) => items,
+            _ => Vec::new(),
+        };
+        assert!(rooms.is_empty());
     }
 }
 

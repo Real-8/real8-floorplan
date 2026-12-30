@@ -54,21 +54,25 @@ CREATE INDEX IF NOT EXISTS idx_detections_design
 
 ALTER TABLE floorplan.detectors ENABLE ROW LEVEL SECURITY;
 ALTER TABLE floorplan.detectors FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS floorplan_detectors_tenant ON floorplan.detectors;
 CREATE POLICY floorplan_detectors_tenant ON floorplan.detectors
     USING (sentin8_context_initialized() AND env_id = sentin8_current_env_id())
     WITH CHECK (sentin8_context_initialized() AND env_id = sentin8_current_env_id());
 ALTER TABLE floorplan.detector_labels ENABLE ROW LEVEL SECURITY;
 ALTER TABLE floorplan.detector_labels FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS floorplan_detector_labels_tenant ON floorplan.detector_labels;
 CREATE POLICY floorplan_detector_labels_tenant ON floorplan.detector_labels
     USING (sentin8_context_initialized() AND env_id = sentin8_current_env_id())
     WITH CHECK (sentin8_context_initialized() AND env_id = sentin8_current_env_id());
 ALTER TABLE floorplan.designs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE floorplan.designs FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS floorplan_designs_tenant ON floorplan.designs;
 CREATE POLICY floorplan_designs_tenant ON floorplan.designs
     USING (sentin8_context_initialized() AND env_id = sentin8_current_env_id())
     WITH CHECK (sentin8_context_initialized() AND env_id = sentin8_current_env_id());
 ALTER TABLE floorplan.detections ENABLE ROW LEVEL SECURITY;
 ALTER TABLE floorplan.detections FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS floorplan_detections_tenant ON floorplan.detections;
 CREATE POLICY floorplan_detections_tenant ON floorplan.detections
     USING (sentin8_context_initialized() AND env_id = sentin8_current_env_id())
     WITH CHECK (sentin8_context_initialized() AND env_id = sentin8_current_env_id());
@@ -94,10 +98,13 @@ CREATE INDEX IF NOT EXISTS idx_floorplan_outbox_unrelayed
     ON floorplan.outbox (created_at) WHERE relayed = false;
 ALTER TABLE floorplan.outbox ENABLE ROW LEVEL SECURITY;
 ALTER TABLE floorplan.outbox FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS floorplan_outbox_select ON floorplan.outbox;
 CREATE POLICY floorplan_outbox_select ON floorplan.outbox FOR SELECT
     USING (sentin8_context_initialized() AND env_id = sentin8_current_env_id());
+DROP POLICY IF EXISTS floorplan_outbox_insert ON floorplan.outbox;
 CREATE POLICY floorplan_outbox_insert ON floorplan.outbox FOR INSERT
     WITH CHECK (sentin8_context_initialized() AND env_id = sentin8_current_env_id());
+DROP POLICY IF EXISTS floorplan_outbox_update ON floorplan.outbox;
 CREATE POLICY floorplan_outbox_update ON floorplan.outbox FOR UPDATE
     USING (sentin8_context_initialized() AND env_id = sentin8_current_env_id());
 
@@ -134,6 +141,7 @@ CREATE INDEX IF NOT EXISTS idx_floorplan_audit_journal_unpushed
     ON floorplan.audit_journal (created_at) WHERE pushed = false;
 ALTER TABLE floorplan.audit_journal ENABLE ROW LEVEL SECURITY;
 ALTER TABLE floorplan.audit_journal FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS floorplan_audit_journal_dml ON floorplan.audit_journal;
 CREATE POLICY floorplan_audit_journal_dml ON floorplan.audit_journal
     USING (sentin8_context_initialized() AND env_id = sentin8_current_env_id())
     WITH CHECK (sentin8_context_initialized() AND env_id = sentin8_current_env_id());

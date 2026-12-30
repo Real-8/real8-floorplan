@@ -43,6 +43,10 @@ The service boots on `sentin8::shell` and loads the workload registry map for th
 - `floorplan.designs` - keyed by `(env_id, id)`; Floorplan designs under edit
 - `floorplan.detections` - keyed by `(env_id, id)`; Recorded detections
 
+A design's `rooms` column is one JSONB document holding the room list, not a
+JSONB[] array; the read decodes the document and takes its elements, so a design
+read or write never asks sqlx for a type the column never carried.
+
 Every table enables and forces row-level security on `env_id`; the handler sets the tenant context on the connection before any statement. The `floorplan.outbox` and `floorplan.audit_journal` tables are created by the same `init.sql` and drained by the shell.
 
 ## 4. API Surface
@@ -58,7 +62,7 @@ Every table enables and forces row-level security on `env_id`; the handler sets 
 | `GET /v1/detectors` | `real8:floorplan:detectors:read` | List detectors |
 | `POST /v1/detectors` | `real8:floorplan:detectors:write` | Register or update a detector |
 
-The operator surface (`/v1/admin/ui/{page}` and the admin data routes) reads the same schema. Emitted events:
+The operator surface (`/v1/admin/ui/{*page}` and the admin data routes) reads the same schema; the page path is a wildcard so a two-segment page (`detectors/new`) resolves. Emitted events:
 
 | Event | When |
 |---|---|
